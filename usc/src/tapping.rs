@@ -19,6 +19,23 @@ pub enum Filter {
     BothOnly,
 }
 
+impl TryFrom<&str> for Filter {
+    // TODO: Return actual error
+    type Error = ();
+
+    fn try_from(filter_name: &str) -> Result<Self, Self::Error> {
+        Ok(match filter_name {
+            "All" => Self::All,
+            "P1AndBoth" => Self::P1AndBoth,
+            "P2AndBoth" => Self::P2AndBoth,
+            "P1Only" => Self::P1Only,
+            "P2Only" => Self::P2Only,
+            "BothOnly" => Self::BothOnly,
+            _other => return Err(()),
+        })
+    }
+}
+
 impl Filter {
     const fn includes(self, role: Role) -> bool {
         matches!(

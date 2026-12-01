@@ -2,18 +2,6 @@ use usc::lyrics::{Role, Syllable, clean, syllables};
 use usc::song::{Header, render};
 use usc::tapping::{Filter, Session};
 
-fn parse_filter(name: &str) -> Filter {
-    match name {
-        "All" => Filter::All,
-        "P1AndBoth" => Filter::P1AndBoth,
-        "P2AndBoth" => Filter::P2AndBoth,
-        "P1Only" => Filter::P1Only,
-        "P2Only" => Filter::P2Only,
-        "BothOnly" => Filter::BothOnly,
-        other => panic!("unknown filter: {other}"),
-    }
-}
-
 fn run(lyrics_raw: &str, duet: bool, script: &str) -> String {
     let header = Header {
         title: "T".into(),
@@ -37,7 +25,11 @@ fn run(lyrics_raw: &str, duet: bool, script: &str) -> String {
             session.undo_row();
         } else if let Some(filter_name) = line.strip_prefix("pass ") {
             let earlier = session.notes();
-            session = Session::new(syls.clone(), parse_filter(filter_name.trim()), earlier);
+            session = Session::new(
+                syls.clone(),
+                Filter::try_from(filter_name.trim()).expect("Fixme"),
+                earlier,
+            );
         } else {
             let mut parts = line.split_whitespace();
             let press_ms: f64 = parts.next().expect("press ms").parse().unwrap();
