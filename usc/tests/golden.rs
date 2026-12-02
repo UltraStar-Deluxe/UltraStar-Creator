@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used, clippy::panic, clippy::expect_used)]
 use usc::lyrics::{Role, Syllable, clean, syllables};
 use usc::song::{Header, render};
 use usc::tapping::{Filter, Session};
@@ -27,7 +28,7 @@ fn run(lyrics_raw: &str, duet: bool, script: &str) -> String {
             let earlier = session.notes();
             session = Session::new(
                 syls.clone(),
-                Filter::try_from(filter_name.trim()).expect("Fixme"),
+                Filter::try_from(filter_name.trim()).expect("Failed to get filter from name!"),
                 earlier,
             );
         } else {
